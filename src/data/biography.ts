@@ -5,7 +5,7 @@ export const AUTHOR_INFO = {
   "published_at": "2026-07-08T00:00:00.000Z",
   "name": "王国东 (Gordon)",
   "job_title": "关键矿产跨境供应链与矿冶运营负责人",
-  "motto": "深耕大宗商品国际贸易、供应链金融及实体矿冶生产 20余载，以算法思维与风控重构物理工业价值链。",
+  "motto": "深耕大宗商品跨境贸易、T/T 结算风控与实体矿冶运营 20 余载，以第一性原理与数字化建模重构关键矿产物理供应链。",
   "email": "zurro_w@foxmail.com",
   "linkedin": "https://www.linkedin.com/in/gordon-wang-63622821",
   "twitter": "https://x.com/Gordon800619",
@@ -75,16 +75,16 @@ export const AUTHOR_INFO = {
   ],
   "skills": [
     { "name": "国际矿产开发", "evidence": "非洲、东南亚矿源与海外选址" },
-    { "name": "供应链金融架构", "evidence": "L/C、汇率避险与仓单质押" },
+    { "name": "供应链金融架构", "evidence": "T/T 跨境结算风控、代理清关、L/C 与仓单质押" },
     { "name": "大宗商品套保", "evidence": "铜、锌、钢材与煤焦现货" },
     { "name": "跨国建厂运营", "evidence": "越南矿热炉筹建、试车与总包" },
     { "name": "资源尽调测算", "evidence": "矿山储量与可行性经济模型" },
     { "name": "组织绩效管理", "evidence": "OKR 推动仓储成本下降 3%" }
   ],
   "focus": [
-    "锆钛/钽铌/锑/钨/锂矿直采",
+    "锆钛/钽铌/锑/钨/锂矿直采（西非/东南亚）",
     "跨境多式联运大宗物流风控",
-    "开证L/C与仓单供应链金融"
+    "T/T 跨境结算风控与全流程代理清关（含垫资/L/C/仓单金融）"
   ],
   "social": {
     "email": "zurro_w@foxmail.com",
@@ -97,10 +97,10 @@ export const AUTHOR_INFO = {
     }
   },
   "systemLogs": [
-    { "id": "log-1", "text": "GLOBAL_COMMODITY_SCAN_INITIATED", "status": "COMPLETED" },
-    { "id": "log-2", "text": "SUPPLY_CHAIN_RISK_PROTOCOL_v4.1", "status": "ACTIVE" },
-    { "id": "log-3", "text": "AI_INTELLIGENCE_LAYER_SYNCHRONIZED", "status": "STABLE" },
-    { "id": "log-4", "text": "METADATA_ASSET_CLEANUP_SUCCESS", "status": "DONE" }
+    { "id": "log-1", "text": "周期模型 · Si-Model v3.0", "status": "2026-12" },
+    { "id": "log-2", "text": "GCTS v0.1-beta · Excel 对账", "status": "已稽核" },
+    { "id": "log-3", "text": "研报库 · 44 篇产业研报", "status": "已同步" },
+    { "id": "log-4", "text": "西非/东南亚多式联运风控", "status": "已更新" }
   ],
   "location": "中国 · 广东 · 广州 (GBA)",
   "copyright": {

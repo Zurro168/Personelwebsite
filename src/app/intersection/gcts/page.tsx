@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ExternalLink, ShieldCheck } from 'lucide-react';
 import Breadcrumbs from '@/components/layout/Breadcrumbs';
+import { SITE_CONFIG } from '@/data/site-config';
 
 /**
  * GCTS 跨界实验室子栏目页面
@@ -128,7 +129,7 @@ export default function GctsLabPage() {
                 <span className="dot yellow"></span>
                 <span className="dot green"></span>
               </div>
-              <div className="window-title">GCTS_Decision_Center_Interactive_V0.1.html</div>
+              <div className="window-title">GCTS 决策控制中心 · {SITE_CONFIG.gctsVersion}</div>
               <div className="w-10"></div> {/* 占位平衡 */}
             </div>
             
@@ -158,7 +159,7 @@ export default function GctsLabPage() {
             <div className="space-y-4">
               <div className="text-lg font-mono text-amber-400 font-bold">#02</div>
               <h4 className="text-white font-bold">100% 对账物理稽核</h4>
-              <p className="text-xs text-slate-400 leading-relaxed font-light">前端网页的所有计算代码（水分扣减、品位乘数、增值税、关税、扣减费 TC）均与后端 openpyxl 生成 of 物理 Excel 对账报表公式 100% 同步对齐，支持贸易商直接将网页参数“一键下载”导出为脱机对账 Excel 模板。</p>
+              <p className="text-xs text-slate-400 leading-relaxed font-light">前端网页的所有计算代码（水分扣减、品位乘数、增值税、关税、扣减费 TC）均与后端 openpyxl 生成的物理 Excel 对账报表公式 100% 同步对齐，支持贸易商直接将网页参数“一键下载”导出为脱机对账 Excel 模板。</p>
             </div>
 
             <div className="space-y-4">
@@ -172,7 +173,7 @@ export default function GctsLabPage() {
         {/* --- 页脚保护声明 --- */}
         <footer className="mt-20 pt-10 border-t border-white/5 flex items-center justify-center gap-2 text-[10px] text-slate-600 font-mono tracking-widest uppercase">
           <ShieldCheck size={12} className="text-purple-500/40" />
-          <span>FINTECH SYSTEM IP | SYSTEM INTEGRATED SECURELY // 2026</span>
+          <span>硅基大宗 {SITE_CONFIG.siteVersion} | GCTS {SITE_CONFIG.gctsVersion} · DATA UPDATED: {SITE_CONFIG.lastCalibrated}</span>
         </footer>
       </main>
     </div>

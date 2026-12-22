@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { Send, X, Bot, User, Loader2, ArrowRight, BookOpen, Terminal } from 'lucide-react';
 import { ALL_REPORTS } from '@/data/reports';
+import { SITE_CONFIG } from '@/data/site-config';
 import { AUTHOR_INFO } from '@/data/biography';
 
 interface Message {
@@ -15,9 +16,9 @@ interface Message {
 
 const QUICK_PROMPTS = [
   '铜产业链与AI采购决策',
+  '稀土、镍、钴最新周期研判',
   'GCTS 智能交易系统架构',
-  '王国东主理人实业履历',
-  '2026战略金属供需断层'
+  '王国东主理人实业履历'
 ];
 
 export default function AIAssistant() {
@@ -27,7 +28,7 @@ export default function AIAssistant() {
     {
       id: 'welcome',
       role: 'assistant',
-      content: `您好，我是「硅基大宗智能分身」。我已索引全站 20+ 篇深度产业研报、4 大战略金属周期模型以及主理人 ${AUTHOR_INFO.name} 20 余年的实业运营知识库。您可以向我提问关于金属供需、宏观周期或业务合作的问题。`,
+      content: `您好，我是「硅基大宗智能分身」。我已索引全站 ${ALL_REPORTS.length} 篇深度产业研报、7 大战略金属周期模型（铜/锆/稀土/镍/钛/钴/锂）以及主理人 ${AUTHOR_INFO.name} 20 余年的实业运营知识库。您可以向我提问关于金属供需、宏观周期或业务合作的问题。`,
     }
   ]);
   const [isLoading, setIsLoading] = useState(false);
@@ -103,6 +104,22 @@ export default function AIAssistant() {
       };
     }
 
+    // 5.5 稀土、镍、钴等新增战略金属
+    if (q.includes('稀土') || q.includes('镨钕') || q.includes('镍') || q.includes('钴') || q.includes('rare earth') || q.includes('nickel') || q.includes('cobalt')) {
+      const related = ALL_REPORTS.filter(r =>
+        r.title.includes('稀土') || r.title.includes('镍') || r.title.includes('钴') || r.title.includes('刚果') || r.title.includes('战略金属')
+      ).slice(0, 2);
+      return {
+        text: `【稀土 / 镍 / 钴 周期分化研判】：\n• 氧化镨钕/稀土（62分 · 筑底复苏）：国家配额指标增速收敛、全产业链溯源管控落地，人形机器人与新能源永磁需求提供刚性支撑；\n• 精炼镍（42分 · 低位拉锯）：印尼 HPAL 与高冰镍重塑全球成本曲线，传统高成本矿出清，关注印尼 RKAB 审批节奏；\n• 电解钴（32分 · 深度磨底）：刚果(金)铜钴伴生与印尼 MHP 副产带来结构性过剩，价格在成本线边缘博弈出清。`,
+        links: [
+          { title: '查看稀土 (氧化镨钕) 周期地图', href: '/cycle-map/rare-earth', tag: '周期地图' },
+          { title: '查看精炼镍周期地图', href: '/cycle-map/nickel', tag: '周期地图' },
+          { title: '查看电解钴周期地图', href: '/cycle-map/cobalt', tag: '周期地图' },
+          ...related.map(r => ({ title: r.title, href: `/portfolio/${r.slug}`, tag: r.tag }))
+        ]
+      };
+    }
+
     // 6. 全文关键词匹配通用搜索
     const matched = ALL_REPORTS.filter(r =>
       r.title.toLowerCase().includes(q) ||
@@ -121,8 +138,8 @@ export default function AIAssistant() {
     return {
       text: `针对您关注的「${query}」，建议从以下核心入口探索：\n• 宏观与资本：探讨美元周期引力、降息补库节奏与资源长波；\n• 物理实业：查看刚果金、加蓬、西非西芒杜矿区第一线调研；\n• 决策工具：体验 GCTS 跨境多式联运报价引擎。`,
       links: [
-        { title: '浏览全部 20+ 篇深度研报库', href: '/portfolio', tag: '研报智库' },
-        { title: '查阅四大战略金属周期前哨', href: '/cycle-map', tag: '周期地图' },
+        { title: `浏览全部 ${ALL_REPORTS.length} 篇深度研报库`, href: '/portfolio', tag: '研报智库' },
+        { title: '查阅 7 大战略金属周期前哨', href: '/cycle-map', tag: '周期地图' },
         { title: '联系主理人进行产业合作探讨', href: '/about', tag: '主理人' }
       ]
     };
@@ -189,7 +206,7 @@ export default function AIAssistant() {
                   <h4 className="text-xs font-black text-white font-mono uppercase tracking-wider">硅基分身 (RAG Copilot)</h4>
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                 </div>
-                <p className="text-[10px] text-slate-400 font-mono">Silicon Commodity AI Agent v3.0</p>
+                <p className="text-[10px] text-slate-400 font-mono">硅基大宗研报助手 · {SITE_CONFIG.modelVersion}</p>
               </div>
             </div>
 
@@ -243,26 +260,47 @@ export default function AIAssistant() {
                         <div className="text-[10px] font-mono text-cyan-400/90 uppercase tracking-wider flex items-center gap-1">
                           <BookOpen size={11} /> 智库研报与系统索引：
                         </div>
-                        {msg.links.map((link, idx) => (
-                          <Link
-                            key={idx}
-                            href={link.href}
-                            onClick={() => setIsOpen(false)}
-                            className="block p-2 rounded-lg bg-black/40 hover:bg-cyan-500/10 border border-white/5 hover:border-cyan-400/30 transition-all group"
-                          >
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-white text-[11px] font-bold group-hover:text-cyan-300 transition-colors line-clamp-1">
-                                {link.title}
-                              </span>
-                              <ArrowRight size={11} className="text-slate-500 group-hover:text-cyan-300 group-hover:translate-x-0.5 transition-all shrink-0" />
-                            </div>
-                            {link.tag && (
-                              <span className="text-[9px] font-mono text-cyan-400/60 uppercase mt-0.5 block">
-                                #{link.tag}
-                              </span>
-                            )}
-                          </Link>
-                        ))}
+                        {msg.links.map((link, idx) => {
+                          const isStaticHtml = link.href.endsWith('.html');
+                          const linkClassName = "block p-2 rounded-lg bg-black/40 hover:bg-cyan-500/10 border border-white/5 hover:border-cyan-400/30 transition-all group";
+                          const linkInner = (
+                            <>
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-white text-[11px] font-bold group-hover:text-cyan-300 transition-colors line-clamp-1">
+                                  {link.title}
+                                </span>
+                                <ArrowRight size={11} className="text-slate-500 group-hover:text-cyan-300 group-hover:translate-x-0.5 transition-all shrink-0" />
+                              </div>
+                              {link.tag && (
+                                <span className="text-[9px] font-mono text-cyan-400/60 uppercase mt-0.5 block">
+                                  #{link.tag}
+                                </span>
+                              )}
+                            </>
+                          );
+
+                          return isStaticHtml ? (
+                            <a
+                              key={idx}
+                              href={link.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => setIsOpen(false)}
+                              className={linkClassName}
+                            >
+                              {linkInner}
+                            </a>
+                          ) : (
+                            <Link
+                              key={idx}
+                              href={link.href}
+                              onClick={() => setIsOpen(false)}
+                              className={linkClassName}
+                            >
+                              {linkInner}
+                            </Link>
+                          );
+                        })}
                       </div>
                     )}
                   </div>
@@ -274,7 +312,7 @@ export default function AIAssistant() {
               <div className="flex justify-start">
                 <div className="flex gap-2.5 items-center px-4 py-3 rounded-2xl text-xs bg-slate-900/90 border border-white/10 text-cyan-400/80 font-mono italic">
                   <Loader2 size={13} className="animate-spin" />
-                  <span>Scanning Research Index & Macro Embeddings...</span>
+                  <span>正在检索研报知识库与业务模型...</span>
                 </div>
               </div>
             )}
@@ -299,8 +337,8 @@ export default function AIAssistant() {
                 <Send size={15} />
               </button>
             </div>
-            <div className="mt-2 text-[9px] text-slate-500 text-center font-mono tracking-widest uppercase">
-              Silicon Commodity Neural Engine V3.0
+            <div className="mt-2 text-[9px] text-slate-500 text-center font-mono tracking-wider">
+              硅基大宗智能检索 · {SITE_CONFIG.modelVersion} ({SITE_CONFIG.lastCalibrated})
             </div>
           </form>
 

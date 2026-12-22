@@ -13,14 +13,16 @@ import {
   FileText,
   Boxes,
   Workflow,
-  ShieldCheck
+  ShieldCheck,
+  Zap
 } from 'lucide-react';
 import { AUTHOR_INFO } from '@/data/biography';
 import { ALL_REPORTS } from '@/data/reports';
+import { SITE_CONFIG } from '@/data/site-config';
 import PriceTicker from '@/components/layout/PriceTicker';
 
 /**
- * 核心金属周期雷达前哨数据 (4 大战略矿种实时快照)
+ * 核心金属周期雷达前哨数据 (7 大战略矿种实时快照)
  * 与 cycle-map 保持底层指标一致，首页即刻渲染
  */
 const SNAPSHOT_COMMODITIES = [
@@ -121,6 +123,12 @@ export default function Home() {
   const [commodities, setCommodities] = React.useState(
     SNAPSHOT_COMMODITIES.map((item) => ({ ...item, isLive: false, scoreDelta: 0 }))
   );
+  // 首页周期矩阵趋势筛选状态：全部 / 上行紧缺 / 高位博弈 / 磨底出清
+  const [matrixFilter, setMatrixFilter] = React.useState<'all' | 'up' | 'neutral' | 'down'>('all');
+  // 首屏中英文切换状态（默认中文）
+  const [heroLang, setHeroLang] = React.useState<'zh' | 'en'>('zh');
+  // GCTS 演示案例切换（Case 001 乍得锑矿 / Case 002 西非锆钛矿）
+  const [activeGctsCaseIdx, setActiveGctsCaseIdx] = React.useState<number>(0);
 
   React.useEffect(() => {
     async function syncCommodityLinkages() {
@@ -159,26 +167,48 @@ export default function Home() {
     syncCommodityLinkages();
   }, []);
 
-  // 精选前 4 篇最具代表性的智库研报（或带真实封面的优先排布）
+  // 是否已成功联动实时行情
+  const hasLiveFeed = commodities.some((c) => c.isLive);
+
+  // Hero 态势监控视窗精选 4 个最具代表性的周期极值标的（兼顾首屏视觉平衡与多空对比）
+  const monitorCommodities = React.useMemo(() => {
+    const spotlightSlugs = ['copper', 'zirconium', 'rare-earth', 'lithium'];
+    return spotlightSlugs
+      .map((slug) => commodities.find((c) => c.slug === slug))
+      .filter((c): c is (typeof commodities)[0] => Boolean(c));
+  }, [commodities]);
+
+  // 首页周期矩阵按趋势筛选结果
+  const filteredCommodities = React.useMemo(() => {
+    if (matrixFilter === 'all') return commodities;
+    return commodities.filter((c) => c.trend === matrixFilter);
+  }, [commodities, matrixFilter]);
+
+  const heroCopy = SITE_CONFIG.hero[heroLang];
+  const activeGctsCase = SITE_CONFIG.gctsCases[activeGctsCaseIdx];
+
+  // 最新 4 篇产业深度研报：按发布日期倒序自动置顶，同日优先展示核心实操与锆钛/周期代表作
   const featuredReports = React.useMemo(() => {
-    // 优先选取代表作：AI Agent、美元周期、战略金属、交易能力
-    const prioritySlugs = [
-      'ai-agent-procurement-2026',
-      'dollar-cycle-and-commodity-gravity-2026',
-      'strategic-metals-analysis-2026',
-      'trader-core-competency-2026'
+    const tieBreakOrder = [
+      'zircon-titanium-mine-curtailment-supply-gap-import-routes',
+      'commodity-import-agent-long-term-contract-prepayment-landed-cost',
+      'titanium-dioxide-surplus-capacity-cycle-trade-diversion',
+      'zircon-titanium-commodity-cycle-bottom-or-structural-repricing',
     ];
 
-    const picked = prioritySlugs
-      .map(slug => ALL_REPORTS.find(r => r.slug === slug))
-      .filter((r): r is (typeof ALL_REPORTS)[0] => Boolean(r));
-
-    // 如果未满 4 篇，用最新的补足
-    if (picked.length < 4) {
-      const remaining = ALL_REPORTS.filter(r => !picked.some(p => p.id === r.id));
-      return [...picked, ...remaining.slice(0, 4 - picked.length)];
-    }
-    return picked.slice(0, 4);
+    return [...ALL_REPORTS]
+      .filter((r) => r.hasContent)
+      .sort((a, b) => {
+        const dateDiff = new Date(b.date).getTime() - new Date(a.date).getTime();
+        if (dateDiff !== 0) return dateDiff;
+        const idxA = tieBreakOrder.indexOf(a.slug);
+        const idxB = tieBreakOrder.indexOf(b.slug);
+        if (idxA !== -1 || idxB !== -1) {
+          return (idxA === -1 ? 999 : idxA) - (idxB === -1 ? 999 : idxB);
+        }
+        return a.id.localeCompare(b.id);
+      })
+      .slice(0, 4);
   }, []);
 
   return (
@@ -198,114 +228,139 @@ export default function Home() {
             
             {/* 左侧：核心品牌叙事与行动号召 */}
             <div className="flex flex-col space-y-8">
-              {/* 系统状态胶囊 */}
-              <div className="inline-flex items-center gap-3 px-3 py-1 bg-cyan-500/10 border border-cyan-500/20 rounded-full w-fit">
-                <span className="w-2 h-2 bg-cyan-400 rounded-full animate-ping"></span>
-                <span className="text-[10px] font-black text-cyan-300 tracking-[0.3em] uppercase font-mono">
-                  SILICON COMMODITY // TERMINAL V3.0
-                </span>
-                <span className="text-white/20 font-mono text-[10px]">|</span>
-                <span className="text-emerald-400 text-[10px] font-mono font-bold flex items-center gap-1">
-                  ● NODE ACTIVE
-                </span>
+              {/* 系统状态胶囊 + 中英切换 */}
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="inline-flex flex-wrap items-center gap-2.5 px-3.5 py-1.5 bg-cyan-500/10 border border-cyan-500/20 rounded-full w-fit">
+                  <span className="w-2 h-2 bg-cyan-400 rounded-full shrink-0"></span>
+                  <span className="text-[11px] font-bold text-cyan-200 tracking-wider font-mono">
+                    {heroCopy.badge}
+                  </span>
+                  <span className="text-white/20 font-mono text-[10px]">|</span>
+                  <span className="text-emerald-400 text-[11px] font-mono font-bold flex items-center gap-1">
+                    ● {heroCopy.status}
+                  </span>
+                </div>
+
+                <div
+                  className="inline-flex items-center rounded-full border border-white/10 bg-slate-900/70 p-0.5 text-[10px] font-mono"
+                  role="group"
+                  aria-label="语言切换"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setHeroLang('zh')}
+                    className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
+                      heroLang === 'zh'
+                        ? 'bg-cyan-500 text-slate-950 font-black'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    中
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setHeroLang('en')}
+                    className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
+                      heroLang === 'en'
+                        ? 'bg-cyan-500 text-slate-950 font-black'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    EN
+                  </button>
+                </div>
               </div>
 
               {/* 核心 Slogan */}
               <div className="space-y-4">
-                <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black leading-[1.1] tracking-tighter text-white">
-                  贸易的终局 <br />
+                <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black leading-[1.16] tracking-tighter text-white">
+                  {heroCopy.titleLine1} <br />
                   <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-white to-cyan-400 bg-[length:200%_auto] animate-gradient italic">
-                    算法的起点
+                    {heroCopy.titleLine2}
                   </span>
                 </h1>
                 <div className="h-0.5 w-36 bg-gradient-to-r from-cyan-400 via-cyan-400/40 to-transparent"></div>
               </div>
 
-              {/* 主理人立论与主旨 */}
-              <p className="text-base sm:text-lg text-slate-300 max-w-xl leading-relaxed font-light border-l-2 border-cyan-500/40 pl-4 italic">
-                {AUTHOR_INFO.motto}
+              {/* 主理人立论与价值交付 */}
+              <p className="text-base sm:text-lg text-slate-300 max-w-xl leading-relaxed font-light border-l-2 border-cyan-500/40 pl-4">
+                {heroCopy.subtitle}
               </p>
 
-              {/* 核心操作按钮矩阵 */}
+              {/* 核心操作按钮矩阵（按业务落地优先级重排） */}
               <div className="flex flex-wrap items-center gap-4 pt-2">
                 <Link
-                  href="/cycle-map"
-                  className="px-7 py-3.5 bg-cyan-500 text-slate-950 font-black text-xs tracking-widest rounded hover:shadow-[0_0_30px_rgba(56,189,248,0.4)] transition-all flex items-center gap-2 group"
+                  href="/intersection/gcts"
+                  className="px-7 py-3.5 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs tracking-widest rounded hover:shadow-[0_0_30px_rgba(56,189,248,0.35)] transition-all flex items-center gap-2 group"
                 >
-                  <Compass size={16} /> 金属周期地图
+                  <Workflow size={16} /> {heroCopy.ctaPrimary}
                   <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
                 </Link>
 
                 <Link
-                  href="/portfolio"
-                  className="px-7 py-3.5 border border-white/10 hover:border-cyan-400/40 text-white font-black text-xs tracking-widest rounded hover:bg-white/5 transition-all flex items-center gap-2"
+                  href="/cycle-map"
+                  className="px-7 py-3.5 border border-white/15 hover:border-cyan-400/50 text-white font-black text-xs tracking-widest rounded hover:bg-white/5 transition-all flex items-center gap-2"
                 >
-                  <FileText size={16} className="text-cyan-400" /> 进入研报智库
+                  <Compass size={16} className="text-cyan-400" /> {heroCopy.ctaSecondary}
                 </Link>
 
                 <Link
-                  href="/intersection/gcts"
-                  className="px-7 py-3.5 border border-purple-500/30 hover:border-purple-400 text-purple-300 font-black text-xs tracking-widest rounded hover:bg-purple-500/10 transition-all flex items-center gap-2"
+                  href="/portfolio"
+                  className="px-2 py-2 text-cyan-300 hover:text-cyan-200 font-bold text-xs tracking-wider transition-colors flex items-center gap-1.5 underline underline-offset-4 decoration-cyan-500/40 hover:decoration-cyan-300"
                 >
-                  <Workflow size={16} className="text-purple-400" /> GCTS 决策系统
+                  <FileText size={14} />
+                  {heroCopy.ctaReportsPrefix} {ALL_REPORTS.length} {heroCopy.ctaReportsSuffix}
                 </Link>
               </div>
 
-              {/* 关键信誉证据栏 */}
+              {/* 关键信誉证据栏（对齐全站口径与真实物理锚点） */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 border-t border-white/5">
-                <div>
-                  <div className="text-2xl font-black text-white font-mono">20+ 年</div>
-                  <div className="text-[11px] text-slate-500 font-mono">实体矿冶与贸易</div>
-                </div>
-                <div>
-                  <div className="text-2xl font-black text-cyan-400 font-mono">3 亿美元</div>
-                  <div className="text-[11px] text-slate-500 font-mono">海外直采供应链</div>
-                </div>
-                <div>
-                  <div className="text-2xl font-black text-emerald-400 font-mono">20+ 篇</div>
-                  <div className="text-[11px] text-slate-500 font-mono">原创深度研报</div>
-                </div>
-                <div>
-                  <div className="text-2xl font-black text-purple-400 font-mono">100%</div>
-                  <div className="text-[11px] text-slate-500 font-mono">物理对账稽核</div>
-                </div>
+                {heroCopy.metrics.map((metric) => (
+                  <div key={metric.label} className="space-y-1">
+                    <div className={`text-2xl font-black font-mono ${metric.accent}`}>
+                      {metric.value.replace('{REPORT_COUNT}', String(ALL_REPORTS.length))}
+                    </div>
+                    <div className="text-xs font-bold text-slate-200">{metric.label}</div>
+                    <div className="text-[11px] text-slate-500 leading-snug">{metric.desc}</div>
+                  </div>
+                ))}
               </div>
             </div>
 
-            {/* 右侧：实时态势监控视窗 (Live Telemetry Monitor) */}
+            {/* 右侧：核心态势巡检视窗 (Industrial Telemetry Monitor) */}
             <div className="relative">
               {/* 控制台外壳 */}
               <div className="relative bg-slate-900/60 border border-white/10 rounded-2xl p-6 sm:p-8 shadow-2xl backdrop-blur-xl space-y-6">
                 
                 {/* 视窗标题栏 */}
-                <div className="flex justify-between items-center border-b border-white/5 pb-4">
+                <div className="flex justify-between items-center border-b border-white/5 pb-4 gap-3">
                   <div className="flex items-center gap-2.5">
                     <Terminal size={15} className="text-cyan-400" />
-                    <span className="text-[11px] font-mono font-bold text-white tracking-widest uppercase">
-                      SYSTEM MONITOR // 核心态势巡检
+                    <span className="text-xs font-mono font-bold text-white tracking-wider">
+                      核心态势巡检 · 周期风向标
                     </span>
                   </div>
-                  <span className="px-2 py-0.5 rounded bg-cyan-400/10 text-cyan-400 text-[10px] font-mono font-bold animate-pulse">
-                    LIVE FEED
+                  <span className="px-2.5 py-0.5 rounded bg-cyan-400/10 border border-cyan-400/20 text-cyan-300 text-[10px] font-mono font-bold shrink-0">
+                    {SITE_CONFIG.lastCalibrated} 校准
                   </span>
                 </div>
 
-                {/* 算法认知核心引语 */}
-                <p className="text-xs text-slate-400 leading-relaxed font-mono italic border-l-2 border-cyan-400/30 pl-3">
-                  &ldquo;Mapping global commodity cycles through the lens of algorithmic entropy — calculating price-to-sentiment correlations in real-time.&rdquo;
+                {/* 口径与校准频率说明 */}
+                <p className="text-xs text-slate-400 leading-relaxed border-l-2 border-cyan-400/30 pl-3">
+                  基于周度/月度产业供需基本面定期校准，并结合公开市场价格动量辅助验证，量化刻画关键战略矿产所处周期位置。
                 </p>
 
-                {/* 四大关键战略金属快照条 */}
+                {/* 精选 4 大周期风向标快照条（保持首屏左右视觉均衡） */}
                 <div className="space-y-3 pt-2">
-                  <div className="text-[10px] font-mono text-slate-400 uppercase tracking-widest flex justify-between">
+                  <div className="text-[11px] font-mono text-slate-400 flex justify-between items-center">
                     <span className="flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                      战略金属高频联动
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                      战略金属周期风向标 (4 / {commodities.length})
                     </span>
-                    <span>CONFIDENCE INDEX</span>
+                    <span className="text-slate-500">置信指数 · 定期校准</span>
                   </div>
 
-                  {commodities.map((c) => (
+                  {monitorCommodities.map((c) => (
                     <Link
                       key={c.slug}
                       href={`/cycle-map/${c.slug}`}
@@ -337,15 +392,23 @@ export default function Home() {
                       </div>
                     </Link>
                   ))}
+
+                  {/* 查看全部 7 大金属快捷锚点 */}
+                  <a
+                    href="#cycle-matrix"
+                    className="block text-center py-2 rounded-lg bg-cyan-500/5 hover:bg-cyan-500/10 border border-cyan-500/15 hover:border-cyan-400/30 text-[11px] font-mono font-bold text-cyan-300 transition-all"
+                  >
+                    展开全部 {commodities.length} 大战略金属矩阵 ↓
+                  </a>
                 </div>
 
-                {/* 底部活跃状态 */}
+                {/* 底部真实模型版本与覆盖口径 */}
                 <div className="flex items-center justify-between pt-3 border-t border-white/5 text-[10px] font-mono text-slate-500">
                   <span className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                    ENGINE: SI-V3.0 HYBRID
+                    <span className={`w-1.5 h-1.5 rounded-full ${hasLiveFeed ? 'bg-emerald-400' : 'bg-cyan-400'}`}></span>
+                    MODEL: {SITE_CONFIG.modelVersion} · {hasLiveFeed ? '行情参考已接入' : `${SITE_CONFIG.lastCalibrated} 基准`}
                   </span>
-                  <span>LATENCY: &lt;18ms</span>
+                  <span>{commodities.length} 矿种 · {ALL_REPORTS.length} 研报</span>
                 </div>
               </div>
             </div>
@@ -357,14 +420,14 @@ export default function Home() {
         <section id="cycle-matrix" className="max-w-7xl mx-auto px-6 md:px-8">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 gap-4">
             <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 text-cyan-400 font-mono text-[10px] tracking-[0.3em] uppercase font-bold">
-                <Compass size={14} /> Global Metals Cycle Radar
+              <div className="inline-flex items-center gap-2 text-cyan-400 font-mono text-[11px] tracking-wider font-bold">
+                <Compass size={14} /> {SITE_CONFIG.modelVersion} · 全球战略金属周期监测
               </div>
               <h2 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
                 金属周期地图 <span className="text-cyan-400 font-light italic">/ 核心矩阵</span>
               </h2>
               <p className="text-sm text-slate-400 font-light max-w-2xl leading-relaxed">
-                独创“硅基定价模型”，实时拟合宏观流动性、实物显性库存、能源成本约束与终端算力需求的相互作用力。
+                基于“硅基定价模型”（{SITE_CONFIG.modelVersion}），按周度/月度产业基本面定期校准，并结合公开市场价格动量，综合刻画宏观流动性、实物显性库存、能源成本与终端需求的相互作用。
               </p>
             </div>
 
@@ -377,9 +440,32 @@ export default function Home() {
             </Link>
           </div>
 
-          {/* 4 大战略金属卡片网格 */}
+          {/* 周期趋势交互筛选条 */}
+          <div className="flex flex-wrap items-center gap-2 mb-8">
+            {[
+              { key: 'all' as const, label: `全部品种 (${commodities.length})` },
+              { key: 'up' as const, label: `上行紧缺 (${commodities.filter(c => c.trend === 'up').length})` },
+              { key: 'neutral' as const, label: `高位/区间博弈 (${commodities.filter(c => c.trend === 'neutral').length})` },
+              { key: 'down' as const, label: `出清磨底 (${commodities.filter(c => c.trend === 'down').length})` },
+            ].map((tab) => (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => setMatrixFilter(tab.key)}
+                className={`px-3.5 py-1.5 rounded-full text-[11px] font-mono font-bold transition-all cursor-pointer border ${
+                  matrixFilter === tab.key
+                    ? 'bg-cyan-500/15 border-cyan-400/50 text-cyan-300 shadow-[0_0_15px_rgba(56,189,248,0.15)]'
+                    : 'bg-slate-900/40 border-white/5 text-slate-400 hover:text-white hover:border-white/20'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {/* 7 大战略金属 + 第 8 张前哨预告卡，构成完整 4×2 Bento 矩阵 */}
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {commodities.map((item) => (
+            {filteredCommodities.map((item) => (
               <Link
                 key={item.slug}
                 href={`/cycle-map/${item.slug}`}
@@ -410,8 +496,8 @@ export default function Home() {
                       <div className="text-3xl font-black font-mono text-white tracking-tight">
                         {item.score}
                       </div>
-                      <div className="text-[9px] font-mono text-slate-500 uppercase tracking-widest">
-                        Confidence
+                      <div className="text-[10px] font-mono text-slate-500">
+                        景气置信度
                       </div>
                     </div>
                   </div>
@@ -444,13 +530,45 @@ export default function Home() {
 
                 {/* 底部直达链接 */}
                 <div className="pt-6 mt-6 border-t border-white/5 flex items-center justify-between text-[11px] font-mono">
-                  <span className="text-slate-500 uppercase">{item.cyclePhase}</span>
-                  <span className="text-cyan-400 group-hover:translate-x-1 transition-transform flex items-center gap-1">
-                    VIEW NODE →
+                  <span className="text-slate-500">{item.cyclePhase}</span>
+                  <span className="text-cyan-400 group-hover:translate-x-1 transition-transform flex items-center gap-1 shrink-0">
+                    查看详情 →
                   </span>
                 </div>
               </Link>
             ))}
+
+            {/* 全部视图下补齐第 8 张 Bento 卡片：钨 / 锡战略前哨预告 & 全景控制台直达 */}
+            {matrixFilter === 'all' && (
+              <Link
+                href="/cycle-map"
+                className="group relative p-6 rounded-2xl bg-slate-900/20 border border-dashed border-white/10 hover:border-amber-400/40 transition-all duration-300 flex flex-col justify-between overflow-hidden hover:bg-slate-900/50"
+              >
+                <div className="space-y-5">
+                  <div className="flex justify-between items-start">
+                    <span className="px-2.5 py-1 rounded-full border border-amber-400/30 bg-amber-400/10 text-amber-300 text-[10px] font-mono font-bold tracking-wider">
+                      建模筹备中
+                    </span>
+                    <Zap size={18} className="text-amber-400/60 group-hover:text-amber-300 transition-colors" />
+                  </div>
+                  <div className="space-y-2">
+                    <h3 className="text-xl font-black text-white group-hover:text-amber-300 transition-colors">
+                      钨 / 锡 (Tungsten &amp; Tin)
+                    </h3>
+                    <p className="text-xs text-slate-400 leading-relaxed font-light">
+                      战略小金属周期建模筹备中。点击进入全景控制台，查阅全部 {commodities.length} 大金属深度基本面、供需结构与行情参考图表。
+                    </p>
+                  </div>
+                </div>
+
+                <div className="pt-6 mt-6 border-t border-white/5 flex items-center justify-between text-[11px] font-mono">
+                  <span className="text-slate-500">周期控制台</span>
+                  <span className="text-amber-300 group-hover:translate-x-1 transition-transform flex items-center gap-1">
+                    进入全景地图 →
+                  </span>
+                </div>
+              </Link>
+            )}
           </div>
         </section>
 
@@ -464,13 +582,13 @@ export default function Home() {
               <div className="space-y-8">
                 {/* 旗舰资产标签 */}
                 <div className="flex flex-wrap items-center gap-3">
-                  <span className="px-3 py-1 bg-purple-500/15 border border-purple-500/30 text-purple-300 text-[10px] font-bold tracking-widest rounded-lg font-mono uppercase">
-                    FLAGSHIP DIGITAL ASSET
+                  <span className="px-3 py-1 bg-purple-500/15 border border-purple-500/30 text-purple-300 text-[10px] font-bold tracking-wider rounded-lg font-mono">
+                    旗舰业务工具
                   </span>
-                  <span className="px-3 py-1 bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-[10px] font-bold tracking-widest rounded-lg font-mono uppercase">
-                    FINTECH OS LIVE
+                  <span className="px-3 py-1 bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-[10px] font-bold tracking-wider rounded-lg font-mono">
+                    GCTS {SITE_CONFIG.gctsVersion}
                   </span>
-                  <span className="text-[11px] text-slate-500 font-mono">EXP-GCTS-V0.1</span>
+                  <span className="text-[11px] text-slate-400 font-mono">100% 物理 Excel 对账</span>
                 </div>
 
                 <div className="space-y-4">
@@ -522,39 +640,67 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* 右侧：精巧模拟窗口 UI */}
-              <div className="relative rounded-2xl border border-white/10 bg-slate-950/80 p-6 shadow-2xl backdrop-blur-md space-y-6">
-                <div className="flex items-center justify-between border-b border-white/10 pb-4">
+              {/* 右侧：双标杆实操案例卡片（支持 Case 001 乍得锑矿 / Case 002 西非锆钛矿切换） */}
+              <div className="relative rounded-2xl border border-white/10 bg-slate-950/80 p-6 shadow-2xl backdrop-blur-md space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
                   <div className="flex items-center gap-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
                     <span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
                     <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                    <span className="ml-2 text-[10px] font-mono text-slate-400">GCTS_Decision_Center_Live</span>
+                    <span className="ml-1.5 text-[10px] font-mono text-slate-400">
+                      GCTS {SITE_CONFIG.gctsVersion} · 脱敏标杆复盘
+                    </span>
                   </div>
-                  <span className="text-[10px] font-mono text-purple-400 font-bold">CASE 001 // CHAD-SB</span>
+                  <span className="text-[10px] font-mono text-purple-300 font-bold">
+                    {activeGctsCase.badge}
+                  </span>
                 </div>
 
-                <div className="space-y-4 text-xs font-mono">
-                  <div className="flex justify-between items-center p-3 rounded bg-white/5 border border-white/5">
-                    <span className="text-slate-400">评估标的 / Target</span>
-                    <span className="text-white font-bold">乍得高品位锑矿 (52% Sb)</span>
+                {/* 案例切换标签 */}
+                <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-white/5 border border-white/5">
+                  {SITE_CONFIG.gctsCases.map((item, idx) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setActiveGctsCaseIdx(idx)}
+                      className={`py-2 px-3 rounded-lg text-[11px] font-mono font-bold transition-all cursor-pointer ${
+                        activeGctsCaseIdx === idx
+                          ? 'bg-purple-500/25 text-purple-200 border border-purple-400/40'
+                          : 'text-slate-400 hover:text-white border border-transparent'
+                      }`}
+                    >
+                      {item.code}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="space-y-3 text-xs font-mono">
+                  <div className="flex justify-between items-center gap-3 p-3 rounded bg-white/5 border border-white/5">
+                    <span className="text-slate-400 shrink-0">评估标的</span>
+                    <span className="text-white font-bold text-right">{activeGctsCase.target}</span>
                   </div>
-                  <div className="flex justify-between items-center p-3 rounded bg-white/5 border border-white/5">
-                    <span className="text-slate-400">陆港换装 / Corridor</span>
-                    <span className="text-cyan-400 font-bold">Ngaoundéré → Douala 港</span>
+                  <div className="flex justify-between items-center gap-3 p-3 rounded bg-white/5 border border-white/5">
+                    <span className="text-slate-400 shrink-0">运输走廊</span>
+                    <span className="text-cyan-400 font-bold text-right">{activeGctsCase.corridor}</span>
                   </div>
-                  <div className="flex justify-between items-center p-3 rounded bg-white/5 border border-white/5">
-                    <span className="text-slate-400">对账下载 / Excel Sync</span>
-                    <span className="text-emerald-400 font-bold">4 套标准金融对账模板</span>
+                  <div className="flex justify-between items-center gap-3 p-3 rounded bg-white/5 border border-white/5">
+                    <span className="text-slate-400 shrink-0">对账口径</span>
+                    <span className="text-emerald-400 font-bold text-right">{activeGctsCase.reconciliation}</span>
+                  </div>
+                  <div className="p-3 rounded bg-purple-500/10 border border-purple-500/25 space-y-1">
+                    <div className="text-[10px] text-purple-300 font-bold">实操风控与降本复盘</div>
+                    <p className="text-[11px] text-slate-200 leading-relaxed font-sans">
+                      {activeGctsCase.outcome}
+                    </p>
                   </div>
                 </div>
 
-                <div className="pt-2 text-center">
+                <div className="pt-1 text-center">
                   <Link
                     href="/intersection/gcts"
-                    className="text-[11px] text-purple-400 hover:text-purple-300 font-mono tracking-widest underline underline-offset-4"
+                    className="text-xs text-purple-300 hover:text-purple-200 font-bold tracking-wider underline underline-offset-4"
                   >
-                    EXPLORE LIVE INTERACTIVE DEMO →
+                    进入 GCTS 交互体验舱 →
                   </Link>
                 </div>
               </div>
@@ -566,11 +712,11 @@ export default function Home() {
         <section id="latest-reports" className="max-w-7xl mx-auto px-6 md:px-8">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 gap-4">
             <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 text-cyan-400 font-mono text-[10px] tracking-[0.3em] uppercase font-bold">
-                <FileText size={14} /> Authoritative Research Archive
+              <div className="inline-flex items-center gap-2 text-cyan-400 font-mono text-[11px] tracking-wider font-bold">
+                <FileText size={14} /> 产业深度研报档案 · 按发布日期自动更新
               </div>
               <h2 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
-                最新深度智库研报 <span className="text-cyan-400 font-light italic">/ Dispatches</span>
+                最新深度智库研报
               </h2>
               <p className="text-sm text-slate-400 font-light max-w-2xl leading-relaxed">
                 全站已收录 {ALL_REPORTS.length} 篇产业级研报。坚持以第一性原理拆解宏观周期、地缘政治与实物供需裂口。
@@ -637,7 +783,7 @@ export default function Home() {
                     href={`/portfolio/${report.slug}`}
                     className="text-cyan-400 hover:text-cyan-300 font-bold flex items-center gap-1 group-hover:translate-x-1 transition-transform"
                   >
-                    READ INSIGHT →
+                    阅读全文 →
                   </Link>
                 </div>
               </article>
@@ -668,9 +814,9 @@ export default function Home() {
         <section id="connect" className="max-w-7xl mx-auto px-6 md:px-8">
           <div className="space-y-4 max-w-2xl mb-12">
             <div className="inline-flex items-center gap-2 px-3 py-1 bg-cyan-500/10 border border-cyan-500/20 rounded-full">
-              <span className="w-1.5 h-1.5 bg-cyan-400 rounded-full animate-pulse"></span>
-              <span className="text-[10px] font-black text-cyan-300 tracking-widest uppercase font-mono">
-                Authoritative Credentials
+              <span className="w-1.5 h-1.5 bg-cyan-400 rounded-full"></span>
+              <span className="text-[10px] font-black text-cyan-300 tracking-wider font-mono">
+                实业履历与合作对接
               </span>
             </div>
             <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tighter leading-tight">
@@ -707,10 +853,10 @@ export default function Home() {
                   {AUTHOR_INFO.focus.map((item, idx) => (
                     <div
                       key={idx}
-                      className="p-3 rounded-lg bg-white/5 border border-white/5 flex items-center justify-between text-xs font-mono"
+                      className="p-3 rounded-lg bg-white/5 border border-white/5 flex items-center justify-between gap-3 text-xs font-mono"
                     >
-                      <span className="text-slate-300">{item}</span>
-                      <span className="text-cyan-400">● 核心实操</span>
+                      <span className="text-slate-300 leading-snug">{item}</span>
+                      <span className="text-cyan-400 shrink-0">● 核心实操</span>
                     </div>
                   ))}
                 </div>
@@ -740,115 +886,141 @@ export default function Home() {
               </div>
             </div>
 
-            {/* 右侧：社交与合作矩阵 */}
-            <div className="grid sm:grid-cols-2 gap-6">
-              {/* 微信公众号 */}
-              <div className="p-6 sm:p-8 rounded-3xl bg-slate-900/60 border border-white/10 hover:border-cyan-500/30 transition-all group relative overflow-hidden shadow-xl flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center gap-3 mb-6">
-                    <div className="p-2.5 bg-cyan-500/10 rounded-xl text-cyan-400 border border-cyan-500/20 group-hover:scale-110 transition-transform">
-                      <Rss size={20} />
-                    </div>
-                    <div>
-                      <span className="text-xs font-black text-white block uppercase tracking-tight">
-                        {AUTHOR_INFO.social.officialAccount.label}
-                      </span>
-                      <span className="text-[9px] text-slate-500 font-mono uppercase tracking-widest">
-                        PUBLIC INTEL FEED
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="aspect-square bg-white rounded-2xl overflow-hidden p-3 group-hover:scale-[1.02] transition-all duration-300 shadow-md">
-                    <Image
-                      src={AUTHOR_INFO.social.officialAccount.qrCode}
-                      alt="硅基大宗公众号二维码"
-                      width={280}
-                      height={280}
-                      className="h-full w-full object-contain"
-                    />
-                  </div>
+            {/* 右侧：合作边界清单 + 社交与合作矩阵 */}
+            <div className="space-y-6">
+              {/* 合作边界清单（明确找我合作能得到什么） */}
+              <div className="p-6 rounded-3xl bg-slate-900/60 border border-cyan-500/20 shadow-xl space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-black text-white tracking-wider">合作边界与交付清单</span>
+                  <span className="text-[10px] font-mono text-cyan-400">可直连洽谈</span>
                 </div>
-
-                <p className="mt-6 text-center text-[10px] text-slate-400 font-mono bg-white/5 py-2 rounded-xl border border-white/5 uppercase tracking-widest">
-                  微信扫码关注 @{AUTHOR_INFO.social.officialAccount.name}
-                </p>
+                <div className="grid gap-2.5">
+                  {SITE_CONFIG.cooperationScope.map((scope) => (
+                    <div
+                      key={scope.index}
+                      className="flex items-start gap-3 p-3 rounded-xl bg-black/30 border border-white/5"
+                    >
+                      <span className="text-[11px] font-mono font-black text-cyan-400 shrink-0 mt-0.5">
+                        {scope.index}
+                      </span>
+                      <div className="space-y-0.5">
+                        <div className="text-xs font-bold text-white">{scope.title}</div>
+                        <div className="text-[11px] text-slate-400 leading-snug">{scope.desc}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
 
-              {/* 商务与专业社交链接 */}
-              <div className="flex flex-col gap-4">
-                {/* 电子邮箱 */}
-                <a
-                  href={`mailto:${AUTHOR_INFO.email}`}
-                  className="p-5 rounded-2xl bg-slate-900/60 border border-white/10 hover:border-cyan-500/30 transition-all hover:bg-slate-800/80 flex items-center justify-between group"
-                >
-                  <div className="space-y-1">
-                    <span className="text-xs font-mono font-bold text-white uppercase tracking-wider block">
-                      BUSINESS INQUIRIES
-                    </span>
-                    <span className="text-xs text-cyan-400 font-mono">{AUTHOR_INFO.email}</span>
-                  </div>
-                  <ArrowRight size={14} className="text-slate-500 group-hover:text-cyan-400 group-hover:translate-x-1 transition-all" />
-                </a>
-
-                {/* LinkedIn */}
-                <a
-                  href={AUTHOR_INFO.social.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-5 rounded-2xl bg-slate-900/60 border border-white/10 hover:border-blue-500/30 transition-all hover:bg-slate-800/80 flex items-center justify-between group"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-400">
-                      <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                        <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.779-1.75-1.75s.784-1.75 1.75-1.75 1.75.779 1.75 1.75-.784 1.75-1.75 1.75zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
-                      </svg>
-                    </div>
-                    <div>
-                      <span className="block text-xs font-bold text-white uppercase tracking-wide">LinkedIn</span>
-                      <span className="text-[10px] text-slate-500 font-mono">PROFESSIONAL GRAPH</span>
-                    </div>
-                  </div>
-                  <ArrowRight size={14} className="text-slate-500 group-hover:text-blue-400 group-hover:translate-x-1 transition-all" />
-                </a>
-
-                {/* Twitter / X */}
-                <a
-                  href={AUTHOR_INFO.social.x}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-5 rounded-2xl bg-slate-900/60 border border-white/10 hover:border-white/30 transition-all hover:bg-slate-800/80 flex items-center justify-between group"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-lg bg-white/5 flex items-center justify-center text-white">
-                      <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-                      </svg>
-                    </div>
-                    <div>
-                      <span className="block text-xs font-bold text-white uppercase tracking-wide">Twitter / X</span>
-                      <span className="text-[10px] text-slate-500 font-mono">GLOBAL SIGNALS</span>
-                    </div>
-                  </div>
-                  <ArrowRight size={14} className="text-slate-500 group-hover:text-white group-hover:translate-x-1 transition-all" />
-                </a>
-
-                {/* 实时系统运行日志卡片 */}
-                <div className="p-4 rounded-2xl bg-black/40 border border-white/5 space-y-2">
-                  <div className="flex items-center justify-between text-[10px] font-mono text-cyan-400/80 uppercase tracking-wider">
-                    <span>AUDIT FEED</span>
-                    <span className="text-emerald-400">● LIVE</span>
-                  </div>
-                  <div className="space-y-1 text-[10px] font-mono text-slate-400 lowercase">
-                    {AUTHOR_INFO.systemLogs.slice(0, 3).map((log) => (
-                      <div key={log.id} className="flex justify-between">
-                        <span className="truncate">&gt; {log.text}</span>
-                        <span className="text-cyan-400 ml-2 uppercase font-bold">{log.status}</span>
+              <div className="grid sm:grid-cols-2 gap-6">
+                {/* 微信公众号 */}
+                <div className="p-6 sm:p-8 rounded-3xl bg-slate-900/60 border border-white/10 hover:border-cyan-500/30 transition-all group relative overflow-hidden shadow-xl flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center gap-3 mb-6">
+                      <div className="p-2.5 bg-cyan-500/10 rounded-xl text-cyan-400 border border-cyan-500/20 group-hover:scale-110 transition-transform">
+                        <Rss size={20} />
                       </div>
-                    ))}
+                      <div>
+                        <span className="text-xs font-black text-white block tracking-tight">
+                          {AUTHOR_INFO.social.officialAccount.label}
+                        </span>
+                        <span className="text-[10px] text-slate-400 font-mono">
+                          研报与实操深度更新
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="aspect-square bg-white rounded-2xl overflow-hidden p-3 group-hover:scale-[1.02] transition-all duration-300 shadow-md">
+                      <Image
+                        src={AUTHOR_INFO.social.officialAccount.qrCode}
+                        alt="硅基大宗公众号二维码"
+                        width={280}
+                        height={280}
+                        className="h-full w-full object-contain"
+                      />
+                    </div>
                   </div>
+
+                  <p className="mt-6 text-center text-[10px] text-slate-400 font-mono bg-white/5 py-2 rounded-xl border border-white/5 tracking-wider">
+                    微信扫码关注 @{AUTHOR_INFO.social.officialAccount.name}
+                  </p>
                 </div>
 
+                {/* 商务与专业社交链接 */}
+                <div className="flex flex-col gap-4">
+                  {/* 电子邮箱 */}
+                  <a
+                    href={`mailto:${AUTHOR_INFO.email}`}
+                    className="p-5 rounded-2xl bg-slate-900/60 border border-white/10 hover:border-cyan-500/30 transition-all hover:bg-slate-800/80 flex items-center justify-between group"
+                  >
+                    <div className="space-y-1">
+                      <span className="text-xs font-bold text-white tracking-wider block">
+                        商务合作邮箱
+                      </span>
+                      <span className="text-xs text-cyan-400 font-mono">{AUTHOR_INFO.email}</span>
+                    </div>
+                    <ArrowRight size={14} className="text-slate-500 group-hover:text-cyan-400 group-hover:translate-x-1 transition-all" />
+                  </a>
+
+                  {/* LinkedIn */}
+                  <a
+                    href={AUTHOR_INFO.social.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-5 rounded-2xl bg-slate-900/60 border border-white/10 hover:border-blue-500/30 transition-all hover:bg-slate-800/80 flex items-center justify-between group"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-400">
+                        <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                          <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.779-1.75-1.75s.784-1.75 1.75-1.75 1.75.779 1.75 1.75-.784 1.75-1.75 1.75zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+                        </svg>
+                      </div>
+                      <div>
+                        <span className="block text-xs font-bold text-white tracking-wide">LinkedIn</span>
+                        <span className="text-[10px] text-slate-400 font-mono">海外产业履历与对接</span>
+                      </div>
+                    </div>
+                    <ArrowRight size={14} className="text-slate-500 group-hover:text-blue-400 group-hover:translate-x-1 transition-all" />
+                  </a>
+
+                  {/* Twitter / X */}
+                  <a
+                    href={AUTHOR_INFO.social.x}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-5 rounded-2xl bg-slate-900/60 border border-white/10 hover:border-white/30 transition-all hover:bg-slate-800/80 flex items-center justify-between group"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-lg bg-white/5 flex items-center justify-center text-white">
+                        <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                        </svg>
+                      </div>
+                      <div>
+                        <span className="block text-xs font-bold text-white tracking-wide">Twitter / X</span>
+                        <span className="text-[10px] text-slate-400 font-mono">海外矿产与周期观察</span>
+                      </div>
+                    </div>
+                    <ArrowRight size={14} className="text-slate-500 group-hover:text-white group-hover:translate-x-1 transition-all" />
+                  </a>
+
+                  {/* 数据校准与版本稽核摘要卡片 */}
+                  <div className="p-4 rounded-2xl bg-black/40 border border-white/5 space-y-2">
+                    <div className="flex items-center justify-between text-[10px] font-mono text-cyan-400/90 tracking-wider">
+                      <span>模型与数据校准记录</span>
+                      <span className="text-emerald-400">● {SITE_CONFIG.lastCalibrated}</span>
+                    </div>
+                    <div className="space-y-1.5 text-[10px] font-mono text-slate-400">
+                      {AUTHOR_INFO.systemLogs.slice(0, 3).map((log) => (
+                        <div key={log.id} className="flex justify-between gap-2">
+                          <span className="truncate">&gt; {log.text}</span>
+                          <span className="text-cyan-400 shrink-0 font-bold">{log.status}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                </div>
               </div>
             </div>
           </div>

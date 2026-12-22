@@ -40,7 +40,11 @@ export default function Navbar() {
         {/* Desktop Nav */}
         <nav className="hidden md:flex gap-10 text-[13px] font-bold tracking-[0.1em] text-slate-400">
           {navLinks.map((link) => {
-            const isActive = pathname === link.path;
+            // 首页仅精确匹配，其余栏目支持子路由高亮（例如 /cycle-map/copper 高亮「金属周期地图」）
+            const isActive =
+              link.path === '/'
+                ? pathname === '/'
+                : pathname === link.path || pathname.startsWith(`${link.path}/`);
             return (
               <Link
                 key={link.path}
@@ -69,7 +73,10 @@ export default function Navbar() {
         <div className="md:hidden border-t border-white/5 bg-background/95 backdrop-blur-xl">
           <nav className="flex flex-col px-8 py-6 gap-4">
             {navLinks.map((link) => {
-              const isActive = pathname === link.path;
+              const isActive =
+                link.path === '/'
+                  ? pathname === '/'
+                  : pathname === link.path || pathname.startsWith(`${link.path}/`);
               return (
                 <Link
                   key={link.path}

@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { Activity, Zap, TrendingUp, TrendingDown, RefreshCw, Loader2, Radio } from 'lucide-react';
 import { resolveCommodity, type UnifiedCommodityData } from '@/lib/price-adapter';
+import { SITE_CONFIG } from '@/data/site-config';
 
 // --- Commodity Metadata ---
 const COMMODITIES_META = [
@@ -109,7 +110,7 @@ export default function CycleMapPortal() {
     return (
       <div className="min-h-screen bg-[#0a0f1a] text-white flex flex-col items-center justify-center">
         <Loader2 className="w-10 h-10 text-brand-blue animate-spin mb-6" />
-        <div className="text-xs uppercase font-black tracking-[0.3em] text-brand-blue italic animate-pulse">Establishing Secure Neural Link...</div>
+        <div className="text-xs font-bold tracking-wider text-brand-blue">正在加载周期模型与市场基准数据...</div>
       </div>
     );
   }
@@ -120,17 +121,16 @@ export default function CycleMapPortal() {
         {/* 实时高频联动状态横条 */}
         <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl bg-cyan-950/20 border border-cyan-500/20 backdrop-blur-sm">
           <div className="flex items-center gap-3">
-            <span className="relative flex h-3 w-3">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+            <span className="relative flex h-2.5 w-2.5">
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
             </span>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-mono font-black text-emerald-400 tracking-wider uppercase">
-                实时高频行情联动中 (LIVE FEED)
+              <span className="text-xs font-mono font-bold text-emerald-400 tracking-wider">
+                产业周期定期校准 · {SITE_CONFIG.modelVersion}
               </span>
               <span className="text-white/20 font-mono text-xs">|</span>
-              <span className="text-[11px] text-slate-400 font-mono">
-                指数根据全球公开市场高频价格与动量最新变化动态校准
+              <span className="text-[11px] text-slate-400">
+                基础置信分按周度/月度产业供需校准，并叠加公开市场价格动量辅助参考
               </span>
             </div>
           </div>
@@ -158,7 +158,7 @@ export default function CycleMapPortal() {
             金属周期地图 <span className="text-brand-blue">/</span> Cycle Map
           </h1>
           <p className="max-w-3xl text-slate-400 font-light text-xs leading-relaxed mt-2">
-            基于独有的“硅基定价模型”，通过高频价格动量拟合大宗商品的基本面状态、宏观溢价与情绪指数，实时动态监测各品种的周期拐点。
+            基于“硅基定价模型”（{SITE_CONFIG.modelVersion}），结合定期校准的产业基本面、宏观溢价与公开市场价格动量，追踪关键战略矿产的周期位置与拐点。
           </p>
         </div>
       </section>
@@ -285,15 +285,15 @@ export default function CycleMapPortal() {
       </main>
 
       {/* Data Footer */}
-      <footer className="max-w-7xl mx-auto px-8 mt-24 py-12 border-t border-white/5 flex flex-wrap justify-between items-center text-white/20 font-mono text-[10px] tracking-[0.2em]">
-        <div className="flex gap-10">
-          <span>HIGH-FREQ REFRESH: ACTIVE (60s)</span>
-          <span>ENGINE: Si-V4.2 LIVE</span>
+      <footer className="max-w-7xl mx-auto px-8 mt-24 py-12 border-t border-white/5 flex flex-wrap justify-between items-center gap-4 text-slate-500 font-mono text-[10px] tracking-[0.15em]">
+        <div className="flex flex-wrap gap-6 sm:gap-10">
+          <span>DATA UPDATED: {SITE_CONFIG.lastCalibrated}</span>
+          <span>MODEL: {SITE_CONFIG.modelVersion}</span>
           <span>SOURCE: YAHOO FINANCE / COMEX / ASX</span>
         </div>
         <div className="flex items-center gap-2">
           <Activity size={12} className="text-emerald-400" />
-          <span className="text-emerald-400 font-bold">REALTIME LINKAGE ENGAGED</span>
+          <span className="text-emerald-400 font-bold">PERIODIC AUDIT ACTIVE</span>
         </div>
       </footer>
     </div>

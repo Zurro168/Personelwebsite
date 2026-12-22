@@ -2,12 +2,19 @@
 
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { Search, Filter, ChevronLeft, ChevronRight, Clock } from 'lucide-react';
+import { Search, Filter, ChevronLeft, ChevronRight, Clock, X } from 'lucide-react';
 import { ALL_REPORTS } from '@/data/reports';
 import Breadcrumbs from '@/components/layout/Breadcrumbs';
 
-// 动态获取所有分类，确保与 reports.ts 同步
+// 动态获取所有分类及各分类篇数，确保与 reports.ts 实时同步
 const TAGS = ['全部', ...Array.from(new Set(ALL_REPORTS.map(r => r.tag)))];
+const TAG_COUNTS: Record<string, number> = {
+  '全部': ALL_REPORTS.length,
+  ...ALL_REPORTS.reduce<Record<string, number>>((acc, report) => {
+    acc[report.tag] = (acc[report.tag] || 0) + 1;
+    return acc;
+  }, {}),
+};
 
 export default function Portfolio() {
   const [activeTag, setActiveTag] = useState('全部');
@@ -82,34 +89,53 @@ export default function Portfolio() {
               致力于用第一性原理拆解大宗商品背后的物理与资本逻辑。所有研报均基于硅基大宗专有模型与长期产业深度访谈。
             </p>
           </div>
-          <div className="flex bg-slate-800/50 p-1.5 rounded-lg border border-white/5 backdrop-blur-md mb-2">
+          <div className="flex items-center bg-slate-800/60 p-1.5 rounded-xl border border-white/10 focus-within:border-brand-blue/50 backdrop-blur-md mb-2 transition-colors">
             <input
               type="text"
-              placeholder="搜索标题或关键词..."
-              className="bg-transparent px-4 py-2 outline-none text-xs text-white placeholder:text-white/20 w-48"
+              placeholder="搜索标题、金属或关键词..."
+              className="bg-transparent px-3 py-2 outline-none text-xs text-white placeholder:text-white/30 w-52 sm:w-64"
               onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
               value={searchQuery}
             />
-            <button className="p-2 bg-brand-blue text-slate-900 rounded"><Search size={16} /></button>
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => { setSearchQuery(''); setCurrentPage(1); }}
+                className="p-1.5 text-slate-400 hover:text-white transition-colors mr-1"
+                aria-label="清空搜索"
+              >
+                <X size={14} />
+              </button>
+            )}
+            <span className="p-2 bg-brand-blue text-slate-900 rounded-lg"><Search size={15} /></span>
           </div>
         </div>
       </section>
 
-      <section id="categories" className="sticky top-[86px] z-40 bg-background/80 backdrop-blur-xl border-b border-white/5">
-        <div className="max-w-7xl mx-auto px-8 flex items-center justify-between">
-          <div className="flex gap-8 overflow-x-auto no-scrollbar py-3">
+      {/* 分类吸顶栏：top-[61px] 与顶部 Navbar 高度精确对齐，避免悬空缝隙 */}
+      <section id="categories" className="sticky top-[61px] z-40 bg-background/85 backdrop-blur-xl border-b border-white/5">
+        <div className="max-w-7xl mx-auto px-8 flex items-center justify-between gap-4">
+          <div className="flex gap-3 sm:gap-5 overflow-x-auto no-scrollbar py-3">
             {TAGS.map(tag => (
               <button
                 key={tag}
+                type="button"
                 onClick={() => { setActiveTag(tag); setCurrentPage(1); }}
-                className={`text-[10px] font-bold tracking-[0.2em] uppercase transition-all whitespace-nowrap ${activeTag === tag ? 'text-brand-blue' : 'text-white/30 hover:text-white'}`}
+                className={`px-3 py-1 rounded-full text-[11px] font-bold tracking-wider uppercase transition-all whitespace-nowrap cursor-pointer border ${
+                  activeTag === tag
+                    ? 'bg-brand-blue/15 border-brand-blue/40 text-brand-blue'
+                    : 'bg-transparent border-transparent text-white/40 hover:text-white hover:bg-white/5'
+                }`}
               >
-                {tag}
+                {tag} <span className="opacity-60 font-mono text-[10px]">({TAG_COUNTS[tag] ?? 0})</span>
               </button>
             ))}
           </div>
-          <div className="hidden md:flex items-center gap-2 text-white/20">
-            <Filter size={14} /> <span className="text-[10px] font-mono tracking-widest italic">Sorted by Recency</span>
+          <div className="hidden md:flex items-center gap-2 text-slate-400 shrink-0">
+            <Filter size={13} className="text-brand-blue" />
+            <span className="text-[10px] font-mono tracking-widest">
+              共匹配 <strong className="text-white">{filteredReports.length}</strong> 篇
+            </span>
           </div>
         </div>
       </section>

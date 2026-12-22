@@ -1,4 +1,5 @@
 import { ALL_REPORTS } from '@/data/reports';
+import { SITE_CONFIG } from '@/data/site-config';
 import Link from 'next/link';
 import { Microscope, Bot, Heart, Coffee, ArrowRight } from 'lucide-react';
 import TableOfContents from '@/components/TableOfContents';
@@ -61,9 +62,9 @@ export default function IntersectionPage() {
                 <div className="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-10">
                   <div className="space-y-6 flex-1">
                     <div className="flex flex-wrap items-center gap-3">
-                      <span className="px-2.5 py-1 bg-brand-experiment/10 border border-brand-experiment/20 text-brand-experiment text-[10px] font-bold tracking-widest rounded-lg font-mono uppercase">Key Asset</span>
-                      <span className="px-2.5 py-1 bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-[10px] font-bold tracking-widest rounded-lg font-mono uppercase">Fintech OS Live</span>
-                      <span className="text-[10px] text-slate-600 font-mono">LAB CODE: EXP-GCTS-01</span>
+                      <span className="px-2.5 py-1 bg-brand-experiment/10 border border-brand-experiment/20 text-brand-experiment text-[10px] font-bold tracking-wider rounded-lg font-mono">核心业务工具</span>
+                      <span className="px-2.5 py-1 bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-[10px] font-bold tracking-wider rounded-lg font-mono">GCTS {SITE_CONFIG.gctsVersion}</span>
+                      <span className="text-[10px] text-slate-500 font-mono">数据校准：{SITE_CONFIG.lastCalibrated}</span>
                     </div>
 
                     <div className="space-y-2">

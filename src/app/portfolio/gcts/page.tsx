@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ExternalLink, Download, ShieldCheck, HelpCircle } from 'lucide-react';
 import Breadcrumbs from '@/components/layout/Breadcrumbs';
+import { SITE_CONFIG } from '@/data/site-config';
 
 /**
  * GCTS Case Study & Live Experience Page
@@ -208,7 +209,7 @@ export default function GctsCaseStudy() {
                 <span className="dot yellow"></span>
                 <span className="dot green"></span>
               </div>
-              <div className="window-title">GCTS_Decision_Center_Interactive_V0.1.html</div>
+              <div className="window-title">GCTS 决策控制中心 · {SITE_CONFIG.gctsVersion}</div>
               <div className="w-10"></div> {/* 占位平衡 */}
             </div>
             
@@ -224,7 +225,7 @@ export default function GctsCaseStudy() {
         {/* --- 页脚保护声明 --- */}
         <footer className="mt-20 pt-10 border-t border-white/5 flex items-center justify-center gap-2 text-[10px] text-slate-600 font-mono tracking-widest uppercase">
           <ShieldCheck size={12} className="text-cyan-500/40" />
-          <span>FINTECH SYSTEM IP | SYSTEM INTEGRATED SECURELY // 2026</span>
+          <span>硅基大宗 {SITE_CONFIG.siteVersion} | GCTS {SITE_CONFIG.gctsVersion} · DATA UPDATED: {SITE_CONFIG.lastCalibrated}</span>
         </footer>
       </main>
     </div>
