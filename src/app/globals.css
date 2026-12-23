@@ -1,11 +1,19 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@600;700;900&display=swap');
 @import "tailwindcss";
 @import "katex/dist/katex.min.css";
 @source "../../public/content/reports/**/*.html";
 
 :root {
-  --background: #0a0f1a;
-  --foreground: #f8fafc;
+  --background: #F8F6F1;
+  --foreground: #181A1F;
+  --surface: #FFFFFF;
+  --surface-muted: #F1EDE4;
+  --border-editorial: #E5E0D5;
+  --ink-primary: #181A1F;
+  --ink-secondary: #4A515E;
+  --ink-muted: #767D8A;
+  --navy: #1B365D;
+  --bronze: #9A6B3E;
   --brand-blue: #38bdf8;
   --brand-gold: #fbbf24;
   --brand-experiment: #c084fc;
@@ -20,17 +28,14 @@
   --color-brand-experiment: var(--brand-experiment);
   --color-industrial-border: var(--industrial-border);
   --font-sans: 'Inter', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
-  --font-serif: 'Georgia', serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-serif: 'Noto Serif SC', 'Songti SC', 'Georgia', serif;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  background-image:
-    radial-gradient(circle at 50% -20%, rgba(56, 189, 248, 0.15), transparent),
-    radial-gradient(circle at 0% 100%, rgba(56, 189, 248, 0.05), transparent);
-  background-attachment: fixed;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
 @keyframes gradient {

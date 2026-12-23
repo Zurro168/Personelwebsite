@@ -89,7 +89,7 @@ export default function GctsLabPage() {
       <main className="max-w-7xl mx-auto px-4 sm:px-8 py-8 sm:py-12">
         {/* 面包屑导航 */}
         <div className="mb-12 opacity-60 hover:opacity-100 transition-opacity duration-300">
-          <Breadcrumbs items={breadcrumbs} />
+          <Breadcrumbs items={breadcrumbs} variant="dark" />
         </div>
 
         {/* 返回跨界实验室链接 */}

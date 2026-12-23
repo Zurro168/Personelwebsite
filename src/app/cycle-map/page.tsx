@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Activity, Zap, TrendingUp, TrendingDown, RefreshCw, Loader2, Radio } from 'lucide-react';
 import { resolveCommodity, type UnifiedCommodityData } from '@/lib/price-adapter';
 import { SITE_CONFIG } from '@/data/site-config';
+import PriceTicker from '@/components/layout/PriceTicker';
 
 // --- Commodity Metadata ---
 const COMMODITIES_META = [
@@ -116,8 +117,13 @@ export default function CycleMapPortal() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0f1a]">
-      <section id="header" className="max-w-7xl mx-auto px-8 pt-12 pb-6 space-y-4">
+    <div className="min-h-screen bg-[#0a0f1a] text-slate-200">
+      {/* 实时大宗商品行情走马灯（从首页迁入周期地图专属页） */}
+      <div className="border-b border-white/5 bg-[#0a0f1a]/90">
+        <PriceTicker />
+      </div>
+
+      <section id="header" className="max-w-7xl mx-auto px-8 pt-10 pb-6 space-y-4">
         {/* 实时高频联动状态横条 */}
         <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl bg-cyan-950/20 border border-cyan-500/20 backdrop-blur-sm">
           <div className="flex items-center gap-3">

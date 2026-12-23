@@ -130,7 +130,7 @@ export default function CycleMapDetail({ params }: { params: Promise<{ slug: str
       {/* Standardized Container aligned to Navbar */}
       <main className="max-w-7xl mx-auto px-8 py-12">
         <div className="mb-12 opacity-60 hover:opacity-100 transition-opacity duration-500">
-           <Breadcrumbs items={breadcrumbs} />
+           <Breadcrumbs items={breadcrumbs} variant="dark" />
         </div>
 
         {/* --- 工业头部 (Premium Header) --- */}

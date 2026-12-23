@@ -28,7 +28,7 @@ export default function IntersectionPage() {
   ];
 
   return (
-    <div className="relative overflow-x-hidden font-sans">
+    <div className="relative overflow-x-hidden font-sans min-h-screen bg-[#0a0f1a] text-slate-200 pb-20">
       {/* Node-based Progress Tracker - Purple Variant */}
       <TableOfContents content="" variant="experiment" />
 

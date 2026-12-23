@@ -11,27 +11,54 @@ interface BreadcrumbItem {
 
 interface BreadcrumbsProps {
   items: BreadcrumbItem[];
+  variant?: 'light' | 'dark';
 }
 
-export default function Breadcrumbs({ items }: BreadcrumbsProps) {
+export default function Breadcrumbs({ items, variant = 'light' }: BreadcrumbsProps) {
+  const isDark = variant === 'dark';
+
   return (
-    <nav className="flex items-center space-x-2 text-sm font-bold tracking-[0.15em] uppercase text-white/30 py-4 border-b border-white/10">
-      <Link href="/" className="hover:text-brand-blue transition-colors flex items-center gap-2 group">
-        <Home size={14} className="text-brand-blue/60 group-hover:text-brand-blue transition-colors" />
-        <span className="text-white/90">硅基洞察 / SILICON INSIGHT</span>
+    <nav
+      aria-label="面包屑导航"
+      className={`flex items-center space-x-2 text-xs font-medium tracking-wide py-3.5 border-b ${
+        isDark ? 'text-white/40 border-white/10' : 'text-[#767D8A] border-[#E5E0D5]'
+      }`}
+    >
+      <Link
+        href="/"
+        className={`transition-colors flex items-center gap-1.5 group ${
+          isDark ? 'hover:text-brand-blue text-white/80' : 'hover:text-[#1B365D] text-[#4A515E]'
+        }`}
+      >
+        <Home
+          size={13}
+          className={isDark ? 'text-brand-blue/70' : 'text-[#9A6B3E]'}
+        />
+        <span>硅基大宗 · 首页</span>
       </Link>
-      
-      {items.map((item, index) => (
-        <React.Fragment key={item.href}>
-          <ChevronRight size={12} className="text-white/20" />
-          <Link 
-            href={item.href} 
-            className={`transition-colors ${index === items.length - 1 ? 'text-brand-blue font-black' : 'hover:text-white'}`}
-          >
-            {item.name}
-          </Link>
-        </React.Fragment>
-      ))}
+
+      {items.map((item, index) => {
+        const isLast = index === items.length - 1;
+        return (
+          <React.Fragment key={item.href}>
+            <ChevronRight size={12} className={isDark ? 'text-white/25' : 'text-[#B5AEA2]'} />
+            <Link
+              href={item.href}
+              className={`transition-colors ${
+                isLast
+                  ? isDark
+                    ? 'text-brand-blue font-bold'
+                    : 'text-[#1B365D] font-semibold'
+                  : isDark
+                    ? 'hover:text-white'
+                    : 'hover:text-[#181A1F]'
+              }`}
+            >
+              {item.name}
+            </Link>
+          </React.Fragment>
+        );
+      })}
     </nav>
   );
 }

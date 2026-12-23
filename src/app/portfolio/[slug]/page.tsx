@@ -182,10 +182,10 @@ export default async function ReportPage({ params }: { params: Promise<{ slug: s
   const isHtml = report.isHtml || (report.content.includes('<') && report.content.includes('>'));
 
   return (
-    <div className="min-h-screen bg-background text-foreground font-sans selection:bg-brand-blue/30">
+    <div className="min-h-screen bg-[#F8F6F1] text-[#181A1F] font-sans selection:bg-[#1B365D]/15">
       {/* Scroll Progress Bar */}
-      <div className="fixed top-0 left-0 w-full h-[2px] z-[60] bg-white/5">
-        <div id="reading-progress" className="h-full bg-brand-blue origin-left" style={{ transform: 'scaleX(0)' }} />
+      <div className="fixed top-0 left-0 w-full h-[2px] z-[60] bg-[#E5E0D5]">
+        <div id="reading-progress" className="h-full bg-[#9A6B3E] origin-left" style={{ transform: 'scaleX(0)' }} />
       </div>
       <script dangerouslySetInnerHTML={{
         __html: `(function(){
@@ -207,34 +207,34 @@ export default async function ReportPage({ params }: { params: Promise<{ slug: s
           <main className="py-12">
             <div className={report.layout === 'interactive' && !report.title ? "" : "space-y-8"}>
               {(report.layout !== 'interactive' || (report.layout === 'interactive' && report.title)) && (
-                <div className="mb-12">
-                  <Link href="/portfolio" className="flex items-center gap-2 text-white/40 hover:text-brand-blue transition-colors text-[10px] font-bold tracking-[0.2em] group mb-8">
-                    <ChevronLeft size={16} className="group-hover:-translate-x-1 transition-transform" /> BACK TO ARCHIVE
+                <div className="mb-10">
+                  <Link href="/portfolio" className="inline-flex items-center gap-1.5 text-[#767D8A] hover:text-[#1B365D] transition-colors text-xs font-medium group mb-6">
+                    <ChevronLeft size={15} className="group-hover:-translate-x-0.5 transition-transform" /> 返回深度研报档案
                   </Link>
                   
                   <div className="space-y-4">
-                     <div className="inline-block px-3 py-1 bg-brand-blue/10 border border-brand-blue/20 text-brand-blue text-[10px] font-bold tracking-[0.2em] rounded uppercase">
+                     <div className="inline-block px-3 py-1 bg-[#F5EFE6] border border-[#9A6B3E]/25 text-[#9A6B3E] text-xs font-semibold rounded">
                        {report.tag}
                      </div>
-                     <h1 className="text-4xl md:text-6xl font-black tracking-tighter leading-[1.1] text-white">
+                     <h1 className="font-serif text-3xl md:text-5xl font-bold tracking-tight leading-[1.2] text-[#181A1F]">
                        {report.title}
                      </h1>
-                     <div className="flex flex-wrap gap-4 text-xs font-mono text-white/30 pt-4 items-center">
-                        <span className="flex items-center gap-1 bg-white/5 px-2 py-1 rounded"><Calendar size={14} /> {report.date}</span>
-                        <span className="text-white/10 italic">#{report.id}</span>
+                     <div className="flex flex-wrap gap-4 text-xs font-mono text-[#767D8A] pt-2 items-center">
+                        <span className="flex items-center gap-1.5 bg-white border border-[#E5E0D5] px-2.5 py-1 rounded"><Calendar size={13} className="text-[#9A6B3E]" /> {report.date}</span>
+                        <span className="text-[#767D8A]">#{report.id}</span>
                      </div>
                   </div>
 
-                  <div className="pt-16 border-t border-white/5" />
+                  <div className="pt-8 border-b border-[#E5E0D5]" />
                 </div>
               )}
 
-              <div className="max-w-none overflow-x-hidden">
+              <div className="max-w-none overflow-x-hidden rounded-2xl border border-[#E5E0D5] bg-white shadow-[0_12px_36px_-24px_rgba(24,26,31,0.12)]">
                 {isHtml ? (
                   <ReportRenderer html={report.content} layout={report.layout} />
                 ) : (
-                  <div className="flex justify-center">
-                    <div className="prose prose-invert prose-cyber max-w-4xl w-full">
+                  <div className="flex justify-center p-8 sm:p-12">
+                    <div className="prose max-w-4xl w-full text-[#181A1F]">
                       <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>
                         {report.content}
                       </ReactMarkdown>
@@ -244,13 +244,13 @@ export default async function ReportPage({ params }: { params: Promise<{ slug: s
               </div>
 
               {/* Minimal Copyright Line */}
-              <div className="mt-20 pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4 text-[10px] text-white/20 font-mono tracking-widest uppercase">
+              <div className="mt-14 pt-6 border-t border-[#E5E0D5] flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-[#767D8A]">
                 <div className="flex items-center gap-2">
-                  <ShieldCheck size={12} className="text-brand-blue/40" />
-                  <span>© {AUTHOR_INFO.copyright.year} {AUTHOR_INFO.copyright.owner} | {AUTHOR_INFO.copyright.notice.split('。')[0]}</span>
+                  <ShieldCheck size={14} className="text-[#9A6B3E]" />
+                  <span>© {AUTHOR_INFO.copyright.year} 王国东 · {AUTHOR_INFO.copyright.owner} | {AUTHOR_INFO.copyright.notice.split('。')[0]}</span>
                 </div>
-                <Link href="/about" className="hover:text-brand-blue transition-colors">
-                  IP & REPRINT GUIDE
+                <Link href="/about" className="text-[#1B365D] hover:text-[#9A6B3E] font-medium transition-colors">
+                  关于主理人 · 商务授权与合作 →
                 </Link>
               </div>
             </div>
@@ -264,13 +264,6 @@ export default async function ReportPage({ params }: { params: Promise<{ slug: s
           </aside>
         )}
       </div>
-
-      {/* Footer */}
-      <footer className="px-8 py-12 text-center">
-        <div className="text-white/10 text-[9px] tracking-[0.5em] font-mono uppercase">
-           RESEARCH ARCHIVE SYSTEM TERMINAL
-        </div>
-      </footer>
     </div>
   );
 }

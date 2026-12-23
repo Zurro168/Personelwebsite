@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { Search, Filter, ChevronLeft, ChevronRight, Clock, X } from 'lucide-react';
+import { Search, Filter, ChevronLeft, ChevronRight, Clock, X, Boxes } from 'lucide-react';
 import { ALL_REPORTS } from '@/data/reports';
 import Breadcrumbs from '@/components/layout/Breadcrumbs';
 
@@ -22,7 +22,7 @@ export default function Portfolio() {
   const [searchQuery, setSearchQuery] = useState('');
   const itemsPerPage = 6;
 
-  // Smart Sorting: isPinned (boolean) first, then hasContent, then date descending, then stable secondary key
+  // Smart Sorting: isPinned first, then hasContent, then date descending, then stable secondary key
   const sortedReports = useMemo(() => [...ALL_REPORTS].sort((a, b) => {
     if (a.isPinned !== b.isPinned) return a.isPinned ? -1 : 1;
     if (a.hasContent !== b.hasContent) return a.hasContent ? -1 : 1;
@@ -67,10 +67,7 @@ export default function Portfolio() {
           return score;
         };
 
-        const scoreA = getScore(a);
-        const scoreB = getScore(b);
-        if (scoreB !== scoreA) return scoreB - scoreA;
-        return 0;
+        return getScore(b) - getScore(a);
       });
   }, [sortedReports, activeTag, searchQuery]);
 
@@ -78,22 +75,28 @@ export default function Portfolio() {
   const currentReports = filteredReports.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   return (
-    <div className="min-h-screen bg-[#0a0f1a]">
+    <div className="min-h-screen bg-[#F8F6F1] text-[#181A1F]">
       {/* Page Header */}
-      <section id="header" className="py-10 bg-slate-900/40 border-b border-industrial-border relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-1/2 h-full bg-brand-blue/5 blur-[100px] pointer-events-none"></div>
-        <div className="max-w-7xl mx-auto px-8 flex flex-col md:flex-row justify-between items-end gap-10">
-          <div className="space-y-4">
-            <h1 className="text-5xl font-black text-white italic uppercase tracking-tighter">深度研报 <span className="text-brand-blue">/</span> Deep Insights</h1>
-            <p className="text-slate-500 max-w-xl font-light text-xs leading-relaxed">
-              致力于用第一性原理拆解大宗商品背后的物理与资本逻辑。所有研报均基于硅基大宗专有模型与长期产业深度访谈。
+      <section id="header" className="py-12 bg-white border-b border-[#E5E0D5]">
+        <div className="max-w-7xl mx-auto px-6 sm:px-8 flex flex-col md:flex-row justify-between items-start md:items-end gap-8">
+          <div className="space-y-3">
+            <div className="inline-flex items-center gap-3 text-xs font-medium tracking-wider text-[#9A6B3E]">
+              <span className="w-6 h-[1.5px] bg-[#9A6B3E]" />
+              产业研究档案 · RESEARCH ARCHIVE
+            </div>
+            <h1 className="font-serif text-4xl sm:text-5xl font-bold text-[#181A1F] tracking-tight">
+              深度研报档案
+            </h1>
+            <p className="text-[#4A515E] max-w-2xl text-sm leading-relaxed">
+              以第一性原理拆解大宗商品背后的物理供需与资本逻辑。全站共收录 {ALL_REPORTS.length} 篇主理人原创产业级深度研报。
             </p>
           </div>
-          <div className="flex items-center bg-slate-800/60 p-1.5 rounded-xl border border-white/10 focus-within:border-brand-blue/50 backdrop-blur-md mb-2 transition-colors">
+
+          <div className="flex items-center bg-[#F8F6F1] p-1.5 rounded-xl border border-[#D6CFC2] focus-within:border-[#1B365D] transition-colors w-full md:w-auto">
             <input
               type="text"
               placeholder="搜索标题、金属或关键词..."
-              className="bg-transparent px-3 py-2 outline-none text-xs text-white placeholder:text-white/30 w-52 sm:w-64"
+              className="bg-transparent px-3 py-2 outline-none text-xs text-[#181A1F] placeholder:text-[#767D8A] w-full sm:w-64"
               onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
               value={searchQuery}
             />
@@ -101,109 +104,129 @@ export default function Portfolio() {
               <button
                 type="button"
                 onClick={() => { setSearchQuery(''); setCurrentPage(1); }}
-                className="p-1.5 text-slate-400 hover:text-white transition-colors mr-1"
+                className="p-1.5 text-[#767D8A] hover:text-[#181A1F] transition-colors mr-1 cursor-pointer"
                 aria-label="清空搜索"
               >
                 <X size={14} />
               </button>
             )}
-            <span className="p-2 bg-brand-blue text-slate-900 rounded-lg"><Search size={15} /></span>
-          </div>
-        </div>
-      </section>
-
-      {/* 分类吸顶栏：top-[61px] 与顶部 Navbar 高度精确对齐，避免悬空缝隙 */}
-      <section id="categories" className="sticky top-[61px] z-40 bg-background/85 backdrop-blur-xl border-b border-white/5">
-        <div className="max-w-7xl mx-auto px-8 flex items-center justify-between gap-4">
-          <div className="flex gap-3 sm:gap-5 overflow-x-auto no-scrollbar py-3">
-            {TAGS.map(tag => (
-              <button
-                key={tag}
-                type="button"
-                onClick={() => { setActiveTag(tag); setCurrentPage(1); }}
-                className={`px-3 py-1 rounded-full text-[11px] font-bold tracking-wider uppercase transition-all whitespace-nowrap cursor-pointer border ${
-                  activeTag === tag
-                    ? 'bg-brand-blue/15 border-brand-blue/40 text-brand-blue'
-                    : 'bg-transparent border-transparent text-white/40 hover:text-white hover:bg-white/5'
-                }`}
-              >
-                {tag} <span className="opacity-60 font-mono text-[10px]">({TAG_COUNTS[tag] ?? 0})</span>
-              </button>
-            ))}
-          </div>
-          <div className="hidden md:flex items-center gap-2 text-slate-400 shrink-0">
-            <Filter size={13} className="text-brand-blue" />
-            <span className="text-[10px] font-mono tracking-widest">
-              共匹配 <strong className="text-white">{filteredReports.length}</strong> 篇
+            <span className="p-2 bg-[#1B365D] text-white rounded-lg shrink-0">
+              <Search size={15} />
             </span>
           </div>
         </div>
       </section>
 
-      {/* Breadcrumbs Section */}
-      <div className="max-w-7xl mx-auto px-8 pt-4">
-        <Breadcrumbs items={[{ name: '深度研报', href: '/portfolio' }]} />
+      {/* 分类吸顶栏 */}
+      <section id="categories" className="sticky top-[65px] z-40 bg-[#F8F6F1]/95 backdrop-blur-md border-b border-[#E5E0D5]">
+        <div className="max-w-7xl mx-auto px-6 sm:px-8 flex items-center justify-between gap-4">
+          <div className="flex gap-2.5 sm:gap-3 overflow-x-auto no-scrollbar py-3">
+            {TAGS.map(tag => (
+              <button
+                key={tag}
+                type="button"
+                onClick={() => { setActiveTag(tag); setCurrentPage(1); }}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors whitespace-nowrap cursor-pointer border ${
+                  activeTag === tag
+                    ? 'bg-[#1B365D] border-[#1B365D] text-white'
+                    : 'bg-white border-[#E5E0D5] text-[#4A515E] hover:border-[#1B365D]/40 hover:text-[#181A1F]'
+                }`}
+              >
+                {tag} <span className="opacity-70 font-mono text-[11px]">({TAG_COUNTS[tag] ?? 0})</span>
+              </button>
+            ))}
+          </div>
+          <div className="hidden md:flex items-center gap-2 text-[#767D8A] shrink-0">
+            <Filter size={13} className="text-[#9A6B3E]" />
+            <span className="text-xs font-mono">
+              共匹配 <strong className="text-[#181A1F]">{filteredReports.length}</strong> 篇
+            </span>
+          </div>
+        </div>
+      </section>
+
+      {/* Breadcrumbs + 矿业巨头可视化入口 */}
+      <div className="max-w-7xl mx-auto px-6 sm:px-8 pt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="flex-1">
+          <Breadcrumbs items={[{ name: '深度研报', href: '/portfolio' }]} variant="light" />
+        </div>
+        <Link
+          href="/portfolio/mining-2026"
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white border border-[#E5E0D5] hover:border-[#1B365D] text-xs font-medium text-[#1B365D] transition-colors shrink-0 w-fit"
+        >
+          <Boxes size={14} className="text-[#9A6B3E]" />
+          2026 全球十大矿业巨头博弈大屏 →
+        </Link>
       </div>
 
       {/* Reports Grid */}
-      <main id="reports" className="max-w-7xl mx-auto px-8 py-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12">
+      <main id="reports" className="max-w-7xl mx-auto px-6 sm:px-8 py-10 pb-24">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
           {currentReports.map((report) => (
             <article
               key={report.id}
-              className={`group flex flex-col transition-opacity ${report.hasContent ? 'opacity-100' : 'opacity-60'}`}
+              className={`group flex flex-col justify-between bg-white rounded-2xl border border-[#E5E0D5] hover:border-[#1B365D]/40 overflow-hidden transition-all shadow-[0_8px_24px_-18px_rgba(24,26,31,0.12)] ${
+                report.hasContent ? 'opacity-100' : 'opacity-65'
+              }`}
             >
-              <div className="relative aspect-[16/10] overflow-hidden rounded mb-6 border border-white/5 bg-slate-900">
-                {report.hasContent ? (
-                  <Link href={`/portfolio/${report.slug}`} className="block w-full h-full">
+              <div>
+                <div className="relative aspect-[16/10] overflow-hidden border-b border-[#E5E0D5] bg-[#F1EDE4]">
+                  {report.hasContent ? (
+                    <Link href={`/portfolio/${report.slug}`} className="block w-full h-full">
+                      <img
+                        src={report.image}
+                        alt={report.title}
+                        loading="lazy"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                    </Link>
+                  ) : (
                     <img
                       src={report.image}
                       alt={report.title}
                       loading="lazy"
-                      className="w-full h-full object-cover opacity-60 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700"
+                      className="w-full h-full object-cover opacity-50 grayscale"
                     />
-                  </Link>
-                ) : (
-                  <img
-                    src={report.image}
-                    alt={report.title}
-                    loading="lazy"
-                    className="w-full h-full object-cover opacity-30 grayscale group-hover:grayscale-0 transition-all duration-700"
-                  />
-                )}
-                <div className="absolute top-4 left-4">
-                  <span className="text-brand-blue text-[9px] font-black uppercase tracking-[0.3em] font-mono">{report.tag}</span>
+                  )}
+                  <div className="absolute top-3 left-3">
+                    <span className="px-2.5 py-1 rounded bg-[#F8F6F1]/95 border border-[#E5E0D5] text-[#1B365D] text-[10px] font-semibold tracking-wide">
+                      {report.tag}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="p-6 space-y-3">
+                  <div className="flex justify-between items-center text-[11px] text-[#767D8A] font-mono">
+                    <span className="flex items-center gap-1.5">
+                      <Clock size={12} className="text-[#9A6B3E]" /> {report.readTime}
+                    </span>
+                    <span>{report.date}</span>
+                  </div>
+                  <h2 className="font-serif text-lg font-bold text-[#181A1F] group-hover:text-[#1B365D] transition-colors leading-snug line-clamp-2">
+                    {report.hasContent ? (
+                      <Link href={`/portfolio/${report.slug}`}>{report.title}</Link>
+                    ) : (
+                      <span>{report.title}</span>
+                    )}
+                  </h2>
+                  <p className="text-xs text-[#4A515E] line-clamp-3 leading-relaxed">
+                    {report.description}
+                  </p>
                 </div>
               </div>
 
-              <div className="space-y-4 flex-grow">
-                <div className="flex justify-between items-center text-[10px] text-white/20 font-mono">
-                  <span className="flex items-center gap-2"><Clock size={12} /> {report.readTime}</span>
-                  <span className="flex items-center gap-2">
-                    {report.hasContent && <span className="w-1.5 h-1.5 bg-brand-blue rounded-full animate-pulse"></span>}
-                    {report.date}
-                  </span>
-                </div>
-                <h2 className="text-xl font-bold text-white transition-colors group-hover:text-brand-blue leading-tight tracking-tight">
-                  {report.hasContent ? (
-                    <Link href={`/portfolio/${report.slug}`}>{report.title}</Link>
-                  ) : (
-                    <span className="cursor-help">{report.title}</span>
-                  )}
-                </h2>
-                <p className="text-sm text-slate-500 line-clamp-2 font-light leading-relaxed">
-                  {report.description}
-                </p>
-                <div className="pt-4 flex items-center justify-between">
-                  <span className="text-[10px] font-mono text-white/10 italic">#{report.id}</span>
-                  {report.hasContent ? (
-                    <Link href={`/portfolio/${report.slug}`} className="text-brand-blue text-xs font-black hover:underline transition-all flex items-center gap-2 underline-offset-4 decoration-2">
-                      READ INSIGHT <span className="text-lg">→</span>
-                    </Link>
-                  ) : (
-                    <span className="text-white/10 text-[10px] font-mono uppercase tracking-[0.2em] italic">Intelligence Pending...</span>
-                  )}
-                </div>
+              <div className="px-6 py-4 border-t border-[#E5E0D5] bg-[#F8F6F1]/50 flex items-center justify-between">
+                <span className="text-[11px] font-mono text-[#767D8A]">#{report.id}</span>
+                {report.hasContent ? (
+                  <Link
+                    href={`/portfolio/${report.slug}`}
+                    className="text-[#1B365D] hover:text-[#9A6B3E] text-xs font-semibold transition-colors inline-flex items-center gap-1"
+                  >
+                    阅读全文 →
+                  </Link>
+                ) : (
+                  <span className="text-[#767D8A] text-[11px]">整理中</span>
+                )}
               </div>
             </article>
           ))}
@@ -211,33 +234,37 @@ export default function Portfolio() {
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="mt-24 pt-12 border-t border-white/5 flex items-center justify-center gap-10">
+          <div className="mt-16 pt-10 border-t border-[#E5E0D5] flex items-center justify-center gap-8">
             <button
+              type="button"
               disabled={currentPage === 1}
               onClick={() => setCurrentPage(prev => prev - 1)}
-              className="p-4 border border-white/5 rounded-full text-white/30 hover:text-brand-blue hover:border-brand-blue/30 disabled:opacity-0 transition-all"
+              className="p-3 bg-white border border-[#D6CFC2] rounded-full text-[#4A515E] hover:text-[#1B365D] hover:border-[#1B365D] disabled:opacity-30 transition-colors cursor-pointer disabled:cursor-not-allowed"
+              aria-label="上一页"
             >
-              <ChevronLeft size={24} />
+              <ChevronLeft size={20} />
             </button>
-            <div className="flex items-center gap-4 text-xs font-mono tracking-widest">
-              <span className="text-brand-blue font-black">{currentPage}</span>
-              <span className="text-white/10">/</span>
-              <span className="text-white/40">{totalPages}</span>
+            <div className="flex items-center gap-3 text-sm font-mono">
+              <span className="text-[#1B365D] font-bold">{currentPage}</span>
+              <span className="text-[#B5AEA2]">/</span>
+              <span className="text-[#767D8A]">{totalPages}</span>
             </div>
             <button
+              type="button"
               disabled={currentPage === totalPages}
               onClick={() => setCurrentPage(prev => prev + 1)}
-              className="p-4 border border-white/5 rounded-full text-white/30 hover:text-brand-blue hover:border-brand-blue/30 disabled:opacity-0 transition-all"
+              className="p-3 bg-white border border-[#D6CFC2] rounded-full text-[#4A515E] hover:text-[#1B365D] hover:border-[#1B365D] disabled:opacity-30 transition-colors cursor-pointer disabled:cursor-not-allowed"
+              aria-label="下一页"
             >
-              <ChevronRight size={24} />
+              <ChevronRight size={20} />
             </button>
           </div>
         )}
 
         {currentReports.length === 0 && (
-          <div className="py-20 text-center space-y-4">
-             <div className="text-brand-blue/20 text-6xl">∅</div>
-             <p className="text-white/30 text-xs font-mono tracking-widest uppercase italic">No analysis found for this selection.</p>
+          <div className="py-20 text-center space-y-3">
+            <div className="text-[#D6CFC2] text-5xl font-serif">∅</div>
+            <p className="text-[#767D8A] text-sm">未找到匹配的研报，请尝试更换关键词或分类。</p>
           </div>
         )}
       </main>
